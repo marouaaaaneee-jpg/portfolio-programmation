@@ -4,17 +4,17 @@ Quatre projets pédagogiques adaptés et documentés pour illustrer la programma
 
 | Projet | Technologies | Fonctionnalités |
 |---|---|---|
-| Calculatrice en ligne de commande | C11 | Opérations, validation des arguments et gestion des erreurs |
-| Registre d’étudiants | Java | Ajout, recherche, liste et retrait en mémoire, avec tests |
-| Inventaire de pharmacie | SQL · SQLite | Modèle relationnel, contraintes, vue de réapprovisionnement et rapports |
-| Régression linéaire | Python · scikit-learn | Données simulées, entraînement reproductible et métriques |
+| [Calculatrice en ligne de commande](calculatrice-c/) | C11 | Opérations, validation des arguments et gestion des erreurs |
+| [Registre d’étudiants](registre-java/) | Java | Ajout, recherche, liste et retrait en mémoire, avec tests |
+| [Inventaire de pharmacie](inventaire-sql/) | SQL · SQLite | Modèle relationnel, contraintes, vue de réapprovisionnement et rapports |
+| [Régression linéaire](regression_python/) | Python · scikit-learn | Données simulées, entraînement reproductible et métriques |
 
 ## Calculatrice en C
 
-Compiler avec un compilateur C11 et transmettre l’opérateur et les deux nombres. Les opérateurs spéciaux doivent être placés entre guillemets dans le terminal.
+Compiler avec un compilateur C11. Placer les opérateurs spéciaux entre guillemets dans le terminal.
 
 ```sh
-cc -std=c11 -Wall -Wextra calculatrice.c -o calculatrice
+cc -std=c11 -Wall -Wextra calculatrice-c/calculatrice.c -o calculatrice
 ./calculatrice "+" 12 3
 ./calculatrice "/" 12 3
 ```
@@ -26,18 +26,18 @@ Le programme renvoie un code non nul pour un argument invalide ou une division p
 Le registre conserve des identifiants uniques en mémoire. Les noms des exemples sont fictifs. Aucune persistance n’est prévue.
 
 ```sh
-javac -encoding UTF-8 -d out Etudiant.java RegistreEtudiants.java Principale.java TestEtudiants.java
+javac -encoding UTF-8 -d out registre-java/Etudiant.java registre-java/RegistreEtudiants.java registre-java/Principale.java registre-java/TestEtudiants.java
 java -cp out Principale
 java -cp out TestEtudiants
 ```
 
 ## Inventaire SQL
 
-Le schéma relie catégories, fournisseurs, produits et commandes. La vue `stock_a_renouveler` liste les produits sous leur seuil. Les données fournies sont fictives.
+Le schéma relie catégories, fournisseurs, produits et commandes. La vue `stock_a_renouveler` liste les produits sous leur seuil. Les données sont fictives.
 
 ```sh
-sqlite3 pharmacie.db < schema.sql
-sqlite3 pharmacie.db < queries.sql
+sqlite3 pharmacie.db < inventaire-sql/schema.sql
+sqlite3 pharmacie.db < inventaire-sql/queries.sql
 ```
 
 ## Régression linéaire en Python
@@ -45,9 +45,9 @@ sqlite3 pharmacie.db < queries.sql
 Le script génère des observations fictives avec une graine fixe, sépare les ensembles d’entraînement et de test, puis calcule MAE, RMSE et R². Le modèle sert à illustrer la méthode et ne convient pas à une décision d’assurance réelle.
 
 ```sh
-python -m pip install -r requirements.txt
-python regression_assurance.py
-python -m unittest -v test_projets
+python -m pip install -r regression_python/requirements.txt
+python regression_python/regression_assurance.py
+python -m unittest discover -s tests -v
 ```
 
 Les tests Python couvrent la reproductibilité, les métriques et les contraintes SQL.
