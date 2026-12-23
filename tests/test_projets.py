@@ -3,9 +3,9 @@ import sqlite3
 import unittest
 from pathlib import Path
 
-from regression_assurance import entrainer, generer_donnees
+from regression_python.regression_assurance import entrainer, generer_donnees
 
-RACINE = Path(__file__).resolve().parent
+RACINE = Path(__file__).resolve().parents[1] / "inventaire-sql"
 
 
 class TestInventaire(unittest.TestCase):
