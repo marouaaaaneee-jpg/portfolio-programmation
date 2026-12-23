@@ -1,34 +1,35 @@
+#include <errno.h>
+#include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
-int main(void) {
-    char ligne[128];
-    int choix;
+/* Calculatrice en ligne de commande : calculatrice + 12 3 */
+static int lire_nombre(const char *texte, double *valeur) {
+    char *fin;
+    errno = 0;
+    *valeur = strtod(texte, &fin);
+    return fin != texte && *fin == '\0' && errno != ERANGE && isfinite(*valeur);
+}
+
+int main(int argc, char **argv) {
     double a, b, resultat;
-    for (;;) {
-        puts("\n=== Calculatrice ===");
-        puts("1. Addition\n2. Soustraction\n3. Multiplication\n4. Division\n5. Quitter");
-        printf("Votre choix : ");
-        if (!fgets(ligne, sizeof ligne, stdin)) return 0;
-        if (sscanf(ligne, "%d", &choix) != 1 || choix < 1 || choix > 5) {
-            puts("Choix invalide.");
-            continue;
-        }
-        if (choix == 5) break;
-        printf("Premier nombre : ");
-        if (!fgets(ligne, sizeof ligne, stdin)) return 0;
-        if (sscanf(ligne, "%lf", &a) != 1) { puts("Nombre invalide."); continue; }
-        printf("Deuxième nombre : ");
-        if (!fgets(ligne, sizeof ligne, stdin)) return 0;
-        if (sscanf(ligne, "%lf", &b) != 1) { puts("Nombre invalide."); continue; }
-        if (choix == 1) resultat = a + b;
-        else if (choix == 2) resultat = a - b;
-        else if (choix == 3) resultat = a * b;
-        else {
-            if (b == 0) { puts("Division par zéro impossible."); continue; }
-            resultat = a / b;
-        }
-        printf("Résultat : %.2f\n", resultat);
+    if (argc != 4 || strlen(argv[1]) != 1 ||
+        !lire_nombre(argv[2], &a) || !lire_nombre(argv[3], &b)) {
+        fprintf(stderr, "Usage : %s {+|-|*|/} nombre nombre\n", argv[0]);
+        return 2;
     }
+    switch (argv[1][0]) {
+        case '+': resultat = a + b; break;
+        case '-': resultat = a - b; break;
+        case '*': resultat = a * b; break;
+        case '/':
+            if (b == 0) { fputs("Division par zéro impossible.\n", stderr); return 1; }
+            resultat = a / b;
+            break;
+        default: fputs("Opérateur inconnu.\n", stderr); return 2;
+    }
+    if (!isfinite(resultat)) { fputs("Résultat hors plage.\n", stderr); return 1; }
+    printf("%.12g\n", resultat);
     return 0;
 }
